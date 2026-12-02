@@ -1,0 +1,14 @@
+{
+  "name": "Dziennik morsowania",
+  "short_name": "Morsowanie",
+  "lang": "pl",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#0a1823",
+  "background_color": "#0a1823",
+  "icons": [
+    {"src":"icon.png","sizes":"512x512","type":"image/png"},
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"}
+  ]
+}

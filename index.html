@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1823">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <title>Dziennik morsowania</title>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="./icon.png" alt="" width="44" height="44"><div><h1>Dziennik morsowania</h1><p>Twoje wejścia do zimnej wody</p></div></div>
+    <button class="icon" id="settings-button" aria-label="Ustawienia zegarka" title="Ustawienia zegarka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3m-6 12v3h6v-3m4-8v4"/></svg></button>
+  </header>
+  <main>
+    <nav class="tabs" aria-label="Widok">
+      <button id="journal-tab" aria-pressed="true">Dziennik</button>
+      <button id="stats-tab" aria-pressed="false">Statystyki</button>
+    </nav>
+    <section id="journal">
+      <div class="hero">
+        <div><p class="eyebrow" id="month-label"></p><strong id="month-count">0</strong><span id="month-count-label">wejść do wody</span></div>
+        <svg class="waves" viewBox="0 0 420 150" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path d="M-18 123C72 83 126 154 227 91S343 35 438 70V150H-18Z" fill="#489db9" fill-opacity=".12"/>
+          <path d="M-18 135C66 95 150 162 231 110S350 52 438 92V150H-18Z" fill="#80cddd" fill-opacity=".11"/>
+          <path d="M-18 123C72 83 126 154 227 91S343 35 438 70M-18 135C66 95 150 162 231 110S350 52 438 92" stroke="#92dce9" stroke-opacity=".42"/>
+        </svg>
+      </div>
+      <section class="card calendar" aria-label="Kalendarz morsowania">
+        <div class="section-head"><h2 id="calendar-month"></h2><div class="arrows"><button class="icon" id="prev" aria-label="Poprzedni miesiąc">‹</button><button class="icon" id="next" aria-label="Następny miesiąc">›</button></div></div>
+        <div class="week" aria-hidden="true"><span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span></div>
+        <div class="days" id="days"></div>
+        <p class="legend"><i></i> Dzień z morsowaniem</p>
+      </section>
+      <section class="entries" aria-labelledby="selected-label">
+        <div class="section-head"><h2 id="selected-label"></h2><button class="primary compact" id="add">+ Dodaj wpis</button></div>
+        <div id="entries"></div>
+      </section>
+    </section>
+    <section id="stats" hidden>
+      <div class="card">
+        <h2>Okres statystyk</h2>
+        <label>Zakres<select id="period"><option value="month">Miesiąc</option><option value="year">Rok</option><option value="custom">Własny zakres</option></select></label>
+        <div id="month-filter" class="pair"><label>Miesiąc<select id="stat-month"></select></label><label>Rok<input id="month-year" type="number" min="1900" max="9999"></label></div>
+        <label id="year-filter" hidden>Rok<input id="stat-year" type="number" min="1900" max="9999"></label>
+        <div id="custom-filter" class="pair" hidden><label>Od<input id="start-date" type="date"></label><label>Do<input id="end-date" type="date"></label></div>
+        <p id="stat-error" class="status" role="status"></p>
+      </div>
+      <div id="summary" class="metrics" aria-live="polite"></div>
+      <section class="card"><h2>Wejścia w czasie</h2><div id="activity"></div></section>
+    </section>
+  </main>
+  <dialog id="entry-dialog">
+    <form id="entry-form">
+      <div class="section-head"><h2 id="entry-title">Dodaj morsowanie</h2><button type="button" class="icon" data-close="entry-dialog" aria-label="Zamknij">×</button></div>
+      <label>Data<input name="date" type="date" required></label>
+      <fieldset><legend>Czas w wodzie</legend><div class="pair"><label>Minuty<input name="minutes" type="number" min="0" max="1440" inputmode="numeric" required></label><label>Sekundy<input name="seconds" type="number" min="0" max="59" inputmode="numeric" required></label></div></fieldset>
+      <label>Miejsce<input name="place" type="text" maxlength="160" placeholder="np. Stawy w Borchówce"></label>
+      <label>Warunki pogodowe<input name="conditions" type="text" maxlength="160" placeholder="np. Pochmurno"></label>
+      <div class="pair"><label>Powietrze (°C)<input name="temp" type="number" min="-100" max="70" step="0.1" inputmode="decimal"></label><label>Wiatr (km/h)<input name="wind" type="number" min="0" max="400" step="0.1" inputmode="decimal"></label></div>
+      <p class="status" id="form-status" role="status"></p>
+      <button type="submit" class="primary full">Zapisz morsowanie</button>
+      <button type="button" class="remove" id="delete" hidden>Usuń ten wpis</button>
+    </form>
+  </dialog>
+  <dialog id="settings-dialog">
+    <form id="settings-form">
+      <div class="section-head"><h2>Połączenie z Zepp</h2><button type="button" class="icon" data-close="settings-dialog" aria-label="Zamknij">×</button></div>
+      <p class="muted">Podaj adres synchronizacji i ten sam klucz co w ustawieniach aplikacji zegarka w Zepp.</p>
+      <label>Adres synchronizacji<input name="url" type="url" placeholder="https://…" autocomplete="off"></label>
+      <label>Klucz parowania<input name="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <button class="primary full" type="submit">Zapisz i synchronizuj</button>
+      <p class="status" id="sync-status" role="status"></p>
+      <details>
+        <summary>Import ręczny z Zepp</summary>
+        <label>Wklej dane z ustawień Zepp<textarea id="import-data" rows="4" spellcheck="false"></textarea></label>
+        <button class="secondary full" type="button" id="import-button">Importuj wpisy</button>
+      </details>
+    </form>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
